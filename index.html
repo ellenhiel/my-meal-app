@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -6,33 +5,140 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mijn Maaltijdplanner</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22 %3E  %3Cdefs%3E    %3ClinearGradient id=%22lg%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E      %3Cstop offset=%220%22 stop-color=%22%235AB0FF%22/%3E      %3Cstop offset=%221%22 stop-color=%22%230A6CF0%22/%3E    %3C/linearGradient%3E  %3C/defs%3E  %3Crect width=%2264%22 height=%2264%22 rx=%2215%22 fill=%22url(%23lg)%22/%3E  %3Ccircle cx=%2232%22 cy=%2233%22 r=%2214%22 fill=%22%23fff%22/%3E  %3Ccircle cx=%2232%22 cy=%2233%22 r=%229.5%22 fill=%22none%22 stroke=%22%230A6CF0%22 stroke-opacity=%22.22%22 stroke-width=%221.6%22/%3E  %3Cg fill=%22none%22 stroke=%22%23fff%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E    %3Cpath d=%22M8.5 17.5v7.5a2.5 2.5 0 0 0 5 0v-7.5M11 27v18%22/%3E    %3Cpath d=%22M54.5 45V18.5%22/%3E  %3C/g%3E  %3Cpath d=%22M54.5 18.5c-3.6 2.6-4.2 8.8-3.6 14.5h3.6z%22 fill=%22%23fff%22/%3E  %3Crect x=%2239%22 y=%229%22 width=%2212%22 height=%2212%22 rx=%223.5%22 fill=%22%23FFD60A%22/%3E  %3Cpath d=%22M42.4 15.2l2.1 2.1 3.6-3.9%22 fill=%22none%22 stroke=%22%23B26A00%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
 </head>
 
 <body>
 
-<div class="app">
+<!-- Logo (hergebruikt via <use href="#appLogo">) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="appLogo" viewBox="0 0 64 64">
+    <defs>
+    <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5AB0FF"/>
+      <stop offset="1" stop-color="#0A6CF0"/>
+    </linearGradient>
+  </defs>
+    <rect width="64" height="64" rx="15" fill="url(#lg)"/>
+  <circle cx="32" cy="33" r="14" fill="#fff"/>
+  <circle cx="32" cy="33" r="9.5" fill="none" stroke="#0A6CF0" stroke-opacity=".22" stroke-width="1.6"/>
+  <g fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8.5 17.5v7.5a2.5 2.5 0 0 0 5 0v-7.5M11 27v18"/>
+    <path d="M54.5 45V18.5"/>
+  </g>
+  <path d="M54.5 18.5c-3.6 2.6-4.2 8.8-3.6 14.5h3.6z" fill="#fff"/>
+  <rect x="39" y="9" width="12" height="12" rx="3.5" fill="#FFD60A"/>
+  <path d="M42.4 15.2l2.1 2.1 3.6-3.9" fill="none" stroke="#B26A00" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+</svg>
+
+
+<!-- LOGIN -->
+<div class="app login-card" id="loginScreen" style="display:none;">
+
+    <svg class="logo logo-large" role="img" aria-label="Mijn Maaltijdplanner"><use href="#appLogo"/></svg>
+    <h1>Mijn Maaltijdplanner</h1>
+    <p>Log in om verder te gaan</p>
+
+    <form class="login-form" id="loginForm">
+
+        <input
+            type="email"
+            id="loginEmail"
+            placeholder="E-mailadres"
+            autocomplete="username"
+            required
+        >
+
+        <input
+            type="password"
+            id="loginPassword"
+            placeholder="Wachtwoord"
+            autocomplete="current-password"
+            required
+        >
+
+        <p class="login-error" id="loginError"></p>
+
+        <p class="login-info" id="loginInfo"></p>
+
+        <button id="loginButton" type="submit">Inloggen</button>
+
+    </form>
+
+    <button id="toggleAuthMode" class="link-button" type="button">
+        Nog geen account? Registreer
+    </button>
+
+</div>
+
+<!-- GEZIN KIEZEN -->
+<div class="app login-card" id="familyScreen" style="display:none;">
+
+    <h1>👪 Jouw gezin</h1>
+    <p>Maak een nieuw gezin aan, of sluit aan bij een bestaand gezin</p>
+
+    <form class="login-form" id="createFamilyForm">
+        <input
+            type="text"
+            id="familyName"
+            placeholder="Naam van je gezin (bv. Familie Peeters)"
+            required
+        >
+        <button class="primary-button" type="submit">Nieuw gezin aanmaken</button>
+    </form>
+
+    <div class="or-divider">of</div>
+
+    <form class="login-form" id="joinFamilyForm">
+        <input
+            type="text"
+            id="familyCode"
+            placeholder="Gezinscode"
+            autocomplete="off"
+            required
+        >
+        <button class="primary-button" type="submit">Aansluiten bij gezin</button>
+    </form>
+
+    <p class="login-error" id="familyError"></p>
+
+    <button class="logout-button" type="button">Uitloggen</button>
+
+</div>
+
+<!-- APP -->
+<div class="app" id="appScreen" style="display:none;">
 
     <header>
-        <h1>🍽️ Mijn Maaltijdplanner</h1>
+        <h1>
+            <svg class="logo" role="img" aria-label="Logo"><use href="#appLogo"/></svg>
+            Mijn Maaltijdplanner
+        </h1>
         <p>Plan eenvoudig je maaltijden per dag</p>
     </header>
 
+    <!-- TAB: PLANNING -->
+    <div id="tabPlanning" class="tab-panel">
+
     <!-- Navigatie -->
     <div class="calendar-header">
-        <button id="prev">❮</button>
+        <button id="prev" type="button">❮</button>
         <h2 id="monthYear"></h2>
-        <button id="next">❯</button>
+        <button id="next" type="button">❯</button>
     </div>
 
     <!-- Weergave kiezen -->
     <div class="view-switch">
-        <button id="calendarView" class="active">
+
+        <button id="calendarView" class="active" type="button">
             📅 Maandweergave
         </button>
 
-        <button id="listView">
+        <button id="listView" type="button">
             📋 Weekoverzicht
         </button>
+
     </div>
 
     <!-- MAANDWEERGAVE -->
@@ -55,32 +161,43 @@
 
             <h2 id="selectedDate">Selecteer een dag</h2>
 
+            <h3>Maaltijden van deze dag</h3>
+
+            <div id="mealList"></div>
+
+            <h3 class="form-heading">Maaltijd toevoegen</h3>
+
             <div class="meal-form">
 
-                <input
-                    type="text"
-                    id="mealName"
-                    placeholder="Naam van de maaltijd..."
-                >
+                <div class="autocomplete">
+                    <input
+                        type="text"
+                        id="mealName"
+                        placeholder="Naam van de maaltijd..."
+                        autocomplete="off"
+                    >
+                    <div id="recipeSuggestions" class="suggestions" style="display:none;"></div>
+                </div>
 
                 <textarea
                     id="mealDescription"
                     placeholder="Beschrijving van de maaltijd..."
                 ></textarea>
 
-                <button id="addMeal">
+                <input
+                    type="text"
+                    id="mealUrl"
+                    inputmode="url"
+                    placeholder="Link (optioneel), bv. www.recepten.be/lasagne"
+                >
+
+                <div id="mealPhotoPicker"></div>
+
+                <button id="addMeal" type="button">
                     + Maaltijd toevoegen
                 </button>
 
-                <button id="cancelEdit" style="display:none;">
-                    Annuleren
-                </button>
-
             </div>
-
-            <h3>Maaltijden van deze dag</h3>
-
-            <div id="mealList"></div>
 
         </section>
 
@@ -93,8 +210,104 @@
 
     </section>
 
+    </div>
+
+    <!-- TAB: RECEPTEN -->
+    <div id="tabRecipes" class="tab-panel" style="display:none;">
+
+        <h2 class="tab-title">Recepten</h2>
+
+        <div class="meal-form">
+
+            <input type="text" id="recipeName" placeholder="Naam van het recept...">
+
+            <textarea
+                id="recipeDescription"
+                placeholder="Beschrijving of ingrediënten..."
+            ></textarea>
+
+            <input
+                type="text"
+                id="recipeUrl"
+                inputmode="url"
+                placeholder="Link (optioneel), bv. www.recepten.be/lasagne"
+            >
+
+            <div id="recipePhotoPicker"></div>
+
+            <button id="addRecipe" type="button">+ Recept toevoegen</button>
+
+        </div>
+
+        <h3 class="list-label">Jouw recepten</h3>
+
+        <div id="recipeList"></div>
+
+    </div>
+
+    <!-- TAB: INSTELLINGEN -->
+    <div id="tabSettings" class="tab-panel" style="display:none;">
+
+        <h2 class="tab-title">Instellingen</h2>
+
+        <h3 class="list-label">Gezin</h3>
+        <div class="settings-group">
+            <div class="settings-row">
+                <span>Naam</span>
+                <span id="settingsFamilyName" class="settings-value"></span>
+            </div>
+            <div class="settings-row">
+                <span>Gezinscode</span>
+                <span class="settings-value">
+                    <span id="settingsFamilyCode"></span>
+                    <button id="copyCode" class="small-button" type="button">Kopieer</button>
+                </span>
+            </div>
+        </div>
+        <p class="settings-hint">
+            Deel de gezinscode met familieleden, zodat zij zich bij je gezin kunnen aansluiten.
+        </p>
+
+        <h3 class="list-label">Account</h3>
+        <div class="settings-group">
+            <div class="settings-row">
+                <span>E-mail</span>
+                <span id="settingsEmail" class="settings-value"></span>
+            </div>
+        </div>
+
+        <button class="logout-button settings-logout" type="button">Uitloggen</button>
+
+    </div>
+
 </div>
 
+<!-- Tabbalk onderaan -->
+<nav class="tab-bar" id="tabBar" style="display:none;">
+    <div class="tab-bar-inner">
+
+        <button type="button" data-tab="planning" class="active">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+            <span>Planning</span>
+        </button>
+
+        <button type="button" data-tab="recipes">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M8 7h8M8 11h6"/></svg>
+            <span>Recepten</span>
+        </button>
+
+        <button type="button" data-tab="settings">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+            <span>Instellingen</span>
+        </button>
+
+    </div>
+</nav>
+
+<!-- Supabase (maar één keer laden, vóór script.js) -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- Applicatie -->
 <script src="script.js"></script>
 
 </body>

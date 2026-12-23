@@ -1,26 +1,45 @@
-
 /* =================================
-   JAPANDI DESIGN SYSTEM
+   DESIGN SYSTEM (Apple-stijl)
+   Wijzig --accent om de hoofdkleur aan te passen
 ================================= */
 
 :root {
-    --background: #F3F0E8;
-    --surface: #FAF9F5;
-    --surface-soft: #EAE6DC;
-    --sand: #E5DFD2;
+    --bg: #F2F2F7;
+    --card: #FFFFFF;
+    --fill: #F2F2F7;
+    --fill-2: rgba(120, 120, 128, 0.12);
+    --segment-active: #FFFFFF;
 
-    --olive: #858875;
-    --olive-dark: #5C6252;
-    --olive-light: #DDE0D3;
+    --text: #1C1C1E;
+    --text-muted: #8E8E93;
+    --separator: rgba(60, 60, 67, 0.14);
 
-    --taupe: #B8AA96;
-    --text: #383A33;
-    --text-muted: #85847B;
+    --accent: #007AFF;
+    --accent-soft: rgba(0, 122, 255, 0.12);
+    --danger: #FF3B30;
+    --today-dot: #FF9500;
 
-    --border: #DDD8CC;
-    --danger: #A56F65;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 30px rgba(0, 0, 0, 0.06);
+}
 
-    --radius: 10px;
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #000000;
+        --card: #1C1C1E;
+        --fill: #2C2C2E;
+        --fill-2: rgba(120, 120, 128, 0.24);
+        --segment-active: #636366;
+
+        --text: #FFFFFF;
+        --text-muted: #98989F;
+        --separator: rgba(84, 84, 88, 0.5);
+
+        --accent: #0A84FF;
+        --accent-soft: rgba(10, 132, 255, 0.22);
+        --danger: #FF453A;
+
+        --shadow: none;
+    }
 }
 
 /* RESET */
@@ -29,45 +48,71 @@
     box-sizing: border-box;
     margin: 0;
     padding: 0;
+    -webkit-tap-highlight-color: transparent;
 }
 
 body {
-    font-family: Arial, sans-serif;
-    background: var(--background);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text",
+                 "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
     color: var(--text);
-    padding: 30px 15px;
-    line-height: 1.5;
+    padding: 32px 16px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+}
+
+button {
+    font-family: inherit;
+    transition: background 0.15s, opacity 0.15s, transform 0.1s, color 0.15s;
+}
+
+button:active:not(:disabled) {
+    transform: scale(0.97);
 }
 
 /* APP */
 
 .app {
-    max-width: 850px;
+    max-width: 760px;
     margin: auto;
-    background: var(--surface);
-    padding: 30px;
-    border-radius: 14px;
-    border: 1px solid var(--border);
+    background: var(--card);
+    padding: 32px;
+    border-radius: 26px;
+    box-shadow: var(--shadow);
 }
 
 /* HEADER */
 
 header {
-    text-align: center;
-    margin-bottom: 35px;
+    position: relative;
+    margin-bottom: 28px;
+    padding-right: 110px;
 }
 
 header h1 {
-    color: var(--olive-dark);
-    font-size: 27px;
-    font-weight: 500;
-    letter-spacing: 0.5px;
-    margin-bottom: 7px;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 4px;
 }
 
 header p {
     color: var(--text-muted);
-    font-size: 14px;
+    font-size: 15px;
+}
+
+header .family-info {
+    margin-top: 8px;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+header .logout-button {
+    position: absolute;
+    top: 4px;
+    right: 0;
+    margin: 0;
 }
 
 /* NAVIGATIE */
@@ -77,55 +122,61 @@ header p {
     justify-content: space-between;
     align-items: center;
     gap: 12px;
-    margin-bottom: 22px;
+    margin-bottom: 18px;
 }
 
 .calendar-header h2 {
     text-align: center;
-    text-transform: capitalize;
-    font-size: 19px;
-    font-weight: 500;
-    color: var(--text);
+    text-transform: none;
+    font-size: 17px;
+    font-weight: 600;
 }
 
 .calendar-header button {
-    border: 1px solid var(--border);
-    background: var(--surface-soft);
-    color: var(--olive-dark);
-    padding: 10px 15px;
-    border-radius: 7px;
+    width: 38px;
+    height: 38px;
+    border: none;
+    background: var(--fill-2);
+    color: var(--accent);
+    border-radius: 50%;
     cursor: pointer;
-    transition: 0.2s;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .calendar-header button:hover {
-    background: var(--olive-light);
+    background: var(--accent-soft);
 }
 
-/* VIEW SWITCH */
+/* VIEW SWITCH (segmented control) */
 
 .view-switch {
     display: flex;
-    gap: 10px;
-    margin-bottom: 28px;
+    gap: 2px;
+    padding: 2px;
+    background: var(--fill-2);
+    border-radius: 11px;
+    margin-bottom: 24px;
 }
 
 .view-switch button {
     flex: 1;
-    padding: 12px;
-    border: 1px solid var(--border);
+    padding: 9px 8px;
+    border: none;
     background: transparent;
-    color: var(--text-muted);
-    border-radius: 7px;
+    color: var(--text);
+    border-radius: 9px;
     cursor: pointer;
     font-size: 14px;
-    transition: 0.2s;
+    font-weight: 500;
 }
 
 .view-switch button.active {
-    background: var(--olive-dark);
-    color: #FAF9F5;
-    border-color: var(--olive-dark);
+    background: var(--segment-active);
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 1px rgba(0, 0, 0, 0.08);
 }
 
 /* KALENDER */
@@ -134,47 +185,64 @@ header p {
 .days {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
-    gap: 7px;
+    gap: 4px;
     text-align: center;
 }
 
 .weekdays div {
-    font-weight: 500;
-    font-size: 13px;
-    padding: 10px 0;
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 8px 0;
     color: var(--text-muted);
 }
 
 .day {
-    padding: 15px 5px;
-    background: var(--surface-soft);
-    border-radius: 7px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 54px;
+    padding: 6px 2px;
+    font-size: 17px;
+    border-radius: 14px;
     cursor: pointer;
-    min-height: 48px;
-    transition: 0.2s;
+    transition: background 0.15s;
+}
+
+/* Puntje onder de dag (altijd aanwezig, zodat de cijfers niet verspringen) */
+.day::after {
+    content: "";
+    display: block;
+    width: 5px;
+    height: 5px;
+    margin-top: 4px;
+    border-radius: 50%;
+    background: transparent;
 }
 
 .day:hover {
-    background: var(--olive-light);
+    background: var(--fill-2);
 }
 
 .day.today {
-    border: 1px solid var(--olive);
-}
-
-.day.selected {
-    background: var(--olive-dark);
-    color: white;
+    color: var(--accent);
+    font-weight: 700;
 }
 
 .day.has-meal::after {
-    content: " •";
-    color: #B18B60;
-    font-weight: bold;
+    background: var(--accent);
+}
+
+.day.selected {
+    background: var(--accent);
+    color: #FFFFFF;
+    font-weight: 600;
 }
 
 .day.selected.has-meal::after {
-    color: white;
+    background: #FFFFFF;
 }
 
 .empty {
@@ -184,30 +252,33 @@ header p {
 /* MAALTIJDFORMULIER */
 
 .meal-section {
-    border-top: 1px solid var(--border);
-    padding-top: 28px;
-    margin-top: 32px;
+    border-top: 1px solid var(--separator);
+    padding-top: 26px;
+    margin-top: 28px;
 }
 
 .meal-section h2 {
-    color: var(--olive-dark);
-    margin-bottom: 20px;
-    text-transform: capitalize;
-    font-size: 20px;
-    font-weight: 500;
+    margin-bottom: 18px;
+    text-transform: none;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
 }
 
 .meal-section h3 {
-    margin-bottom: 15px;
-    font-size: 16px;
-    font-weight: 500;
+    margin-bottom: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
 }
 
 .meal-form {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    margin-bottom: 25px;
+    gap: 10px;
+    margin-bottom: 28px;
 }
 
 /* INPUTS */
@@ -215,20 +286,26 @@ header p {
 input,
 textarea {
     width: 100%;
-    padding: 12px 14px;
-    border: 1px solid var(--border);
-    border-radius: 7px;
-    background: #FFFFFF;
+    padding: 13px 15px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: var(--fill);
     color: var(--text);
     font-family: inherit;
-    font-size: 15px;
+    font-size: 16px;
     outline: none;
-    transition: border 0.2s;
+    transition: box-shadow 0.15s, border-color 0.15s;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--text-muted);
 }
 
 input:focus,
 textarea:focus {
-    border-color: var(--olive);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
 }
 
 textarea {
@@ -236,100 +313,131 @@ textarea {
     resize: vertical;
 }
 
-/* ALGEMENE KNOPPEN */
+/* HOOFDKNOPPEN */
 
-#addMeal {
-    padding: 13px;
-    background: var(--olive-dark);
-    color: white;
+#addMeal,
+#addRecipe,
+#loginButton,
+.primary-button {
+    padding: 14px;
+    background: var(--accent);
+    color: #FFFFFF;
     border: none;
-    border-radius: 7px;
+    border-radius: 12px;
     cursor: pointer;
-    font-size: 14px;
-    transition: 0.2s;
+    font-size: 16px;
+    font-weight: 600;
 }
 
-#addMeal:hover {
-    background: #454B3D;
+#addMeal:hover,
+#addRecipe:hover,
+#loginButton:hover,
+.primary-button:hover {
+    opacity: 0.88;
 }
 
-#cancelEdit {
-    padding: 12px;
-    background: var(--sand);
-    color: var(--text);
-    border: none;
-    border-radius: 7px;
-    cursor: pointer;
+#loginButton:disabled {
+    opacity: 0.5;
+    cursor: default;
 }
 
-/* MAALTIJDKAARTEN */
+/* MAALTIJDKAARTEN (maandweergave) */
 
 .meal-card {
-    background: var(--surface-soft);
+    background: var(--fill);
     padding: 16px;
-    border-left: 3px solid var(--olive);
-    border-radius: 7px;
-    margin-top: 12px;
+    border-radius: 16px;
+    margin-top: 10px;
+}
+
+.meal-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 6px;
 }
 
 .meal-card h4 {
-    margin-bottom: 7px;
+    font-size: 17px;
     font-weight: 600;
 }
 
 .meal-card p {
     color: var(--text-muted);
+    font-size: 15px;
     white-space: pre-wrap;
 }
 
-.edit {
-    margin-top: 10px;
-    margin-right: 8px;
+.meal-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+/* Potlood-knop (maand- en weekweergave) */
+
+.edit,
+.week-edit-button {
+    width: 34px;
+    height: 34px;
     border: none;
-    background: var(--taupe);
-    color: #FFFFFF;
-    padding: 8px 12px;
-    border-radius: 5px;
+    background: transparent;
+    border-radius: 50%;
     cursor: pointer;
+    font-size: 15px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.edit:hover,
+.week-edit-button:hover {
+    background: var(--accent-soft);
 }
 
 .delete {
-    margin-top: 10px;
     border: none;
-    background: var(--danger);
-    color: white;
-    padding: 8px 12px;
-    border-radius: 5px;
+    background: transparent;
+    color: var(--danger);
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
     cursor: pointer;
+}
+
+.delete:hover {
+    background: rgba(255, 59, 48, 0.12);
 }
 
 /* WEEKOVERZICHT */
 
 .week-container {
-    margin-bottom: 30px;
+    margin-bottom: 10px;
 }
 
 .week-title {
-    background: var(--olive-dark);
-    color: white;
-    padding: 15px 18px;
-    border-radius: 7px;
-    margin-bottom: 14px;
-    font-size: 17px;
-    font-weight: 500;
-    letter-spacing: 0.3px;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
 }
 
 .week-day {
-    background: var(--surface-soft);
-    padding: 17px;
-    margin-bottom: 11px;
-    border-radius: 8px;
-    border-left: 3px solid var(--olive);
+    background: var(--fill);
+    padding: 16px;
+    margin-bottom: 10px;
+    border-radius: 18px;
 }
 
 .week-day.today {
-    border-left-color: #B18B60;
+    box-shadow: inset 0 0 0 1.5px var(--accent);
 }
 
 .week-day-header {
@@ -337,30 +445,31 @@ textarea {
     justify-content: space-between;
     align-items: center;
     gap: 10px;
-    margin-bottom: 11px;
+    margin-bottom: 10px;
 }
 
 .week-day-header h3 {
-    color: var(--olive-dark);
-    font-size: 16px;
+    font-size: 17px;
     font-weight: 600;
-    text-transform: capitalize;
+    text-transform: none;
 }
 
 .today-label {
-    color: #98774F;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 3px 9px;
+    border-radius: 999px;
     font-size: 11px;
-    font-weight: bold;
-    letter-spacing: 0.7px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
 }
 
 /* MAALTIJD IN WEEKOVERZICHT */
 
 .week-meal {
-    background: var(--surface);
-    padding: 15px;
-    border: 1px solid var(--border);
-    border-radius: 7px;
+    background: var(--card);
+    padding: 14px 15px;
+    border-radius: 14px;
     margin-top: 8px;
 }
 
@@ -369,23 +478,21 @@ textarea {
     justify-content: space-between;
     align-items: center;
     gap: 12px;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
 }
 
 .week-meal h4 {
-    font-size: 18px;
+    font-size: 17px;
     font-weight: 600;
-    color: var(--text);
 }
 
 .week-meal p {
-    color: #66665F;
+    color: var(--text-muted);
     white-space: pre-wrap;
-    line-height: 1.5;
-    font-size: 16px;
+    font-size: 15px;
 }
 
-/* INLINE BEWERKEN */
+/* INLINE BEWERKEN (maand- en weekweergave) */
 
 .week-edit-form {
     display: flex;
@@ -395,17 +502,17 @@ textarea {
 
 .week-edit-form input,
 .week-edit-form textarea {
-    width: 100%;
-    padding: 11px;
-    border: 1px solid var(--border);
-    border-radius: 7px;
-    background: white;
-    font-family: inherit;
-    font-size: 16px;
+    background: var(--card);
+    border-color: var(--separator);
+}
+
+.week-edit-form input:focus,
+.week-edit-form textarea:focus {
+    border-color: var(--accent);
 }
 
 .week-edit-form textarea {
-    min-height: 75px;
+    min-height: 80px;
     resize: vertical;
 }
 
@@ -413,37 +520,30 @@ textarea {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-top: 3px;
-}
-
-.week-edit-button {
-    border: 1px solid var(--border);
-    background: var(--sand);
-    color: var(--text);
-    padding: 8px 13px;
-    border-radius: 6px;
-    cursor: pointer;
 }
 
 .week-save-button {
     border: none;
-    background: var(--olive-dark);
-    color: white;
-    padding: 10px 16px;
-    border-radius: 6px;
+    background: var(--accent);
+    color: #FFFFFF;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 600;
     cursor: pointer;
 }
 
 .week-cancel-button {
-    border: 1px solid var(--border);
-    background: var(--surface-soft);
+    border: none;
+    background: var(--fill-2);
     color: var(--text);
-    padding: 10px 16px;
-    border-radius: 6px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 500;
     cursor: pointer;
 }
 
-.week-edit-button:hover,
 .week-save-button:hover,
 .week-cancel-button:hover {
     opacity: 0.85;
@@ -453,23 +553,118 @@ textarea {
 
 .no-meal {
     color: var(--text-muted);
-    font-style: italic;
     margin-bottom: 10px;
+    font-size: 15px;
 }
 
 .add-from-list {
-    border: 1px solid var(--olive-dark);
-    background: transparent;
-    color: var(--olive-dark);
-    padding: 9px 13px;
-    border-radius: 6px;
+    border: none;
+    background: var(--accent-soft);
+    color: var(--accent);
+    padding: 9px 14px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
     cursor: pointer;
-    transition: 0.2s;
 }
 
 .add-from-list:hover {
-    background: var(--olive-dark);
-    color: white;
+    background: var(--accent);
+    color: #FFFFFF;
+}
+
+/* =================================
+   LOGIN / REGISTREREN / GEZIN
+================================= */
+
+.login-card {
+    max-width: 400px;
+    margin: 40px auto;
+    text-align: center;
+}
+
+.login-card h1 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+}
+
+.login-card p {
+    color: var(--text-muted);
+    font-size: 15px;
+    margin-bottom: 24px;
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.login-form p {
+    margin-bottom: 0;
+}
+
+.login-error {
+    color: var(--danger) !important;
+    font-size: 14px;
+    min-height: 18px;
+}
+
+.login-info {
+    color: var(--accent) !important;
+    font-size: 14px;
+}
+
+.login-info:empty {
+    display: none;
+}
+
+.link-button {
+    margin-top: 18px;
+    border: none;
+    background: transparent;
+    color: var(--accent);
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.link-button:hover {
+    opacity: 0.7;
+}
+
+.or-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 22px 0;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.or-divider::before,
+.or-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--separator);
+}
+
+.logout-button {
+    margin-top: 14px;
+    border: none;
+    background: var(--fill-2);
+    color: var(--accent);
+    padding: 7px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.logout-button:hover {
+    background: var(--accent-soft);
 }
 
 /* MOBIEL */
@@ -477,47 +672,644 @@ textarea {
 @media (max-width: 600px) {
 
     body {
-        padding: 15px 8px;
+        padding: 12px 8px;
     }
 
     .app {
-        padding: 18px;
+        padding: 20px 16px;
+        border-radius: 22px;
+    }
+
+    header {
+        padding-right: 0;
     }
 
     header h1 {
-        font-size: 23px;
+        font-size: 26px;
+    }
+
+    header .logout-button {
+        position: static;
+        margin-top: 12px;
     }
 
     .day {
-        padding: 12px 2px;
-        font-size: 14px;
-    }
-
-    .weekdays {
-        font-size: 13px;
-    }
-
-    .week-title {
+        min-height: 46px;
         font-size: 16px;
     }
 
-    .week-day-header {
-        align-items: flex-start;
-    }
-
-    .view-switch {
-        flex-direction: column;
-    }
-
+    .meal-card-header,
     .week-meal-header {
         align-items: flex-start;
     }
+}
 
-    .week-meal h4 {
-        font-size: 16px;
-    }
+/* LINK BIJ MAALTIJD */
 
-    .week-edit-button {
-        font-size: 12px;
+.meal-link {
+    display: inline-block;
+    margin-top: 8px;
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    word-break: break-all;
+}
+
+.meal-link:hover {
+    text-decoration: underline;
+}
+
+/* =================================
+   TABS, RECEPTEN, INSTELLINGEN
+================================= */
+
+body.has-tabbar {
+    padding-bottom: 110px;
+}
+
+.tab-title {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-bottom: 18px;
+}
+
+.list-label {
+    margin: 22px 0 10px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.tab-title + .meal-form + .list-label {
+    margin-top: 0;
+}
+
+/* Tabbalk onderaan */
+
+.tab-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 100;
+    background: rgba(255, 255, 255, 0.82);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+    border-top: 1px solid var(--separator);
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+@media (prefers-color-scheme: dark) {
+    .tab-bar {
+        background: rgba(28, 28, 30, 0.82);
     }
+}
+
+.tab-bar-inner {
+    display: flex;
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+.tab-bar button {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 9px 4px 8px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.tab-bar button svg {
+    width: 25px;
+    height: 25px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.tab-bar button.active {
+    color: var(--accent);
+}
+
+/* Recept inplannen */
+
+.plan-area {
+    margin-top: 12px;
+}
+
+.plan-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    align-items: center;
+}
+
+.plan-row input {
+    flex: 1;
+    background: var(--card);
+}
+
+/* Instellingen (gegroepeerde lijst) */
+
+.settings-group {
+    background: var(--fill);
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.settings-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 16px;
+    font-size: 16px;
+}
+
+.settings-row + .settings-row {
+    border-top: 1px solid var(--separator);
+}
+
+.settings-value {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-muted);
+    text-align: right;
+    word-break: break-all;
+}
+
+.small-button {
+    border: none;
+    background: var(--accent-soft);
+    color: var(--accent);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.settings-hint {
+    margin: 8px 4px 0;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.settings-logout {
+    display: block;
+    margin: 28px auto 0;
+    padding: 11px 22px;
+    font-size: 15px;
+}
+
+/* RECEPTEN VOORSTELLEN BIJ TYPEN */
+
+.autocomplete {
+    position: relative;
+}
+
+.suggestions {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 6px);
+    z-index: 20;
+    background: var(--card);
+    border: 1px solid var(--separator);
+    border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+    overflow: hidden;
+}
+
+.suggestion {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 15px;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 16px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.suggestion + .suggestion {
+    border-top: 1px solid var(--separator);
+}
+
+.suggestion:hover {
+    background: var(--fill-2);
+}
+
+.suggestion small {
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* LOGO */
+
+.logo {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 122, 255, 0.25);
+}
+
+header h1 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo-large {
+    display: block;
+    width: 88px;
+    height: 88px;
+    margin: 0 auto 16px;
+    border-radius: 22px;
+    box-shadow: 0 8px 24px rgba(0, 122, 255, 0.28);
+}
+
+/* Datums: enkel de dag begint met een hoofdletter, de maand niet */
+
+.meal-section h2::first-letter,
+.week-day-header h3::first-letter {
+    text-transform: uppercase;
+}
+
+/* FOTO'S */
+
+.meal-photo-link {
+    display: block;
+    margin-top: 10px;
+}
+
+.meal-photo {
+    display: block;
+    width: 100%;
+    max-height: 220px;
+    object-fit: cover;
+    border-radius: 12px;
+    background: var(--fill-2);
+}
+
+/* Link- en fotoknop naast elkaar */
+
+.extras-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.link-field {
+    flex: 0 0 auto;
+    min-width: 0;
+}
+
+.link-field.open {
+    flex: 1 1 100%;
+}
+
+.chip-wrap {
+    position: relative;
+    flex: 0 0 auto;
+}
+
+.icon-chip {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--accent);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    overflow: hidden;
+}
+
+.icon-chip:hover {
+    background: var(--accent-soft);
+}
+
+.icon-chip img {
+    display: none;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.icon-chip.has-photo .chip-icon {
+    display: none;
+}
+
+.icon-chip.has-photo img {
+    display: block;
+}
+
+.chip-remove {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.65);
+    color: #FFFFFF;
+    font-size: 10px;
+    cursor: pointer;
+}
+
+/* In de bewerkformulieren hebben de knoppen dezelfde look als de velden */
+
+.week-edit-form .icon-chip {
+    background: var(--card);
+    border-color: var(--separator);
+}
+
+/* =================================
+   MAAND: eerst maaltijden, daaronder toevoegen
+================================= */
+
+.meal-section .meal-form {
+    margin-bottom: 0;
+}
+
+.form-heading {
+    margin-top: 30px !important;
+}
+
+#mealList {
+    color: var(--text-muted);
+    font-size: 15px;
+}
+
+.meal-card {
+    color: var(--text);
+}
+
+/* Vinkje "Ook toevoegen aan recepten" */
+
+.check-row {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 9px;
+    margin-left: 4px;
+    padding: 4px 2px;
+    font-size: 15px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.check-row input[type="checkbox"] {
+    -webkit-appearance: none;
+    appearance: none;
+    position: relative;
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 1.5px solid var(--text-muted);
+    border-radius: 7px;
+    background: transparent;
+    cursor: pointer;
+}
+
+.check-row input[type="checkbox"]:checked {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.check-row input[type="checkbox"]:checked::after {
+    content: "✓";
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.check-row input[type="checkbox"]:focus {
+    box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+/* Weekoverzicht: weeknummer in de titel */
+
+.calendar-header h2 {
+    line-height: 1.2;
+}
+
+.nav-main {
+    display: block;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.nav-sub {
+    display: block;
+    margin-top: 2px;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.week-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.week-today-button {
+    border: none;
+    background: var(--accent-soft);
+    color: var(--accent);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    cursor: pointer;
+}
+
+.week-today-button:hover {
+    opacity: 0.8;
+}
+
+/* Recepten: zoeken en filters */
+
+.recipe-filters {
+    margin-bottom: 14px;
+}
+
+.recipe-search {
+    -webkit-appearance: none;
+    appearance: none;
+    margin-bottom: 10px;
+}
+
+.chip-scroll {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    overflow-x: auto;
+    padding: 2px 0 6px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+
+.chip-scroll::-webkit-scrollbar {
+    display: none;
+}
+
+.filter-chip {
+    flex: 0 0 auto;
+    border: none;
+    background: var(--fill);
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.filter-chip:hover {
+    background: var(--fill-2);
+}
+
+.filter-chip.active {
+    background: var(--accent);
+    color: #FFFFFF;
+}
+
+.chip-divider {
+    flex: 0 0 1px;
+    height: 20px;
+    background: var(--separator);
+}
+
+.meal-card .recipe-meta {
+    margin-bottom: 4px;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+/* Bevestigingsvenster */
+
+.dialog-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(0, 0, 0, 0.4);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    animation: dialog-fade 0.15s ease-out;
+}
+
+.dialog {
+    width: 100%;
+    max-width: 300px;
+    overflow: hidden;
+    border-radius: 18px;
+    background: var(--card);
+    color: var(--text);
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    animation: dialog-pop 0.18s ease-out;
+}
+
+.dialog h3 {
+    margin: 22px 20px 6px;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--text);
+}
+
+.dialog p {
+    margin: 0 20px 20px;
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.dialog-actions {
+    display: flex;
+    border-top: 1px solid var(--separator);
+}
+
+.dialog-actions button {
+    flex: 1;
+    padding: 14px 8px;
+    border: none;
+    background: transparent;
+    color: var(--accent);
+    font-size: 17px;
+    cursor: pointer;
+}
+
+.dialog-actions button + button {
+    border-left: 1px solid var(--separator);
+}
+
+.dialog-actions button:hover {
+    background: var(--fill-2);
+}
+
+.dialog-actions .dialog-danger {
+    color: var(--danger);
+    font-weight: 600;
+}
+
+@keyframes dialog-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes dialog-pop {
+    from { transform: scale(0.94); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
 }
