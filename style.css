@@ -318,6 +318,7 @@ textarea {
 #addMeal,
 #addRecipe,
 #loginButton,
+#resetButton,
 .primary-button {
     padding: 14px;
     background: var(--accent);
@@ -332,11 +333,13 @@ textarea {
 #addMeal:hover,
 #addRecipe:hover,
 #loginButton:hover,
+#resetButton:hover,
 .primary-button:hover {
     opacity: 0.88;
 }
 
-#loginButton:disabled {
+#loginButton:disabled,
+#resetButton:disabled {
     opacity: 0.5;
     cursor: default;
 }
@@ -1398,3 +1401,170 @@ select:focus {
     border-color: var(--accent);
     box-shadow: 0 0 0 4px var(--accent-soft);
 }
+
+/* Links onder het inlogformulier onder elkaar */
+
+.login-card .link-button {
+    display: block;
+    margin: 14px auto 0;
+}
+
+.login-card .link-button + .link-button {
+    margin-top: 6px;
+}
+
+/* Gezinswisselaar (admin) */
+.family-switcher{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:8px 12px;background:var(--card,#fff);border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.family-switcher span{font-size:13px;color:#8e8e93;font-weight:600}
+.family-switcher select{flex:1;min-width:0}
+.admin-card .admin-view{display:block;margin:10px 0 0;text-align:left}
+.admin-card .admin-view:disabled{color:#8e8e93;cursor:default}
+
+/* Soort maaltijd */
+.type-picker{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.type-chip{border:none;background:#f2f2f7;color:#3c3c43;font:inherit;font-size:13px;font-weight:600;padding:7px 12px;border-radius:999px;cursor:pointer}
+.type-chip.active{background:var(--accent,#007AFF);color:#fff}
+.type-badge{display:inline-block;margin:2px 0 6px;padding:3px 10px;border-radius:999px;background:rgba(0,122,255,.12);color:var(--accent,#007AFF);font-size:12px;font-weight:600}
+@media (prefers-color-scheme: dark){.type-chip{background:#2c2c2e;color:#e5e5ea}.type-chip.active{background:var(--accent,#0A84FF);color:#fff}}
+.week-edit-form .type-picker{justify-content:flex-start;margin:0}
+.week-edit-form .type-chip{flex:0 0 auto;width:auto;margin:0;padding:7px 12px;font-size:13px}
+.week-edit-form .type-chip{background:var(--card);box-shadow:inset 0 0 0 1px var(--separator)}
+.week-edit-form .type-chip.active{background:var(--accent);color:#fff;box-shadow:none}
+
+/* Verwijderen: vuilbakje (zelfde formaat als het potlood) */
+.delete {
+    font-size: 16px;
+    line-height: 1;
+}
+
+/* Kopiëren / herhalen */
+.copy-panel{display:flex;flex-direction:column;gap:8px;margin:10px 0 4px;padding:12px;border-radius:14px;background:var(--card)}
+.copy-panel select,.copy-panel input{width:100%}
+.week-meal-actions{display:flex;align-items:center;gap:2px}
+
+/* Wachtwoord wijzigen + importeren */
+.settings-form{display:flex;flex-direction:column;gap:10px;margin:10px 0 0}
+.settings-message{font-size:13px;min-height:0;margin:0}
+.settings-message:empty{display:none}
+.settings-message.error{color:var(--danger)}
+.settings-message.ok{color:#34C759}
+.import-row{display:flex;gap:8px;align-items:center}
+.import-row input{flex:1;min-width:0}
+
+.copy-label{display:flex;flex-direction:column;gap:4px}
+.copy-label > span{font-size:12px;font-weight:600;color:var(--text-muted)}
+
+/* Ingrediënten */
+.ingredients-field{margin:0 0 10px}
+.ingredients-toggle{margin:0}
+.ingredients-panel{display:none;margin-top:8px;flex-direction:column;gap:6px}
+.ingredients-panel.open{display:flex}
+.ingredients-list{display:flex;flex-direction:column;gap:6px}
+.ingredient-row{display:flex;gap:6px;align-items:center}
+.ingredient-row input{flex:1;min-width:0}
+.ingredient-row .small-button{flex:0 0 auto;width:38px;height:38px;padding:0}
+.ingredients-details{margin:8px 0 4px;font-size:14px}
+.ingredients-details summary{cursor:pointer;color:var(--accent);font-weight:600;list-style:none}
+.ingredients-details summary::-webkit-details-marker{display:none}
+.ingredients-details ul{margin:8px 0 0 18px;padding:0}
+.ingredients-details li{margin:2px 0}
+
+.ingredient-row textarea.ingredient-add{flex:1;min-width:0;resize:none;height:46px;min-height:0;overflow:hidden;white-space:nowrap}
+
+/* Ingrediënten: uitklapmenu, geen keuzeknop */
+.ingredients-field{margin:4px 0 12px}
+button.ingredients-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;border:none;background:var(--card);color:var(--text);font:inherit;font-size:15px;font-weight:600;padding:12px 14px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--separator);cursor:pointer;text-align:left}
+.ingredients-meta{display:flex;align-items:center;gap:10px;color:var(--text-muted);font-weight:500}
+.ingredients-chevron{font-size:22px;line-height:1;transition:transform .2s}
+.ingredients-toggle.open .ingredients-chevron{transform:rotate(90deg)}
+.ingredients-panel{padding:4px 0 0}
+
+/* Lees meer */
+.description{white-space:pre-line;overflow-wrap:anywhere}
+.read-more{border:none;background:transparent;color:var(--accent);font:inherit;font-size:inherit;font-weight:600;padding:0;cursor:pointer;white-space:nowrap}
+
+/* Boodschappenlijst */
+.week-shop-button.active{background:var(--accent);color:#fff}
+.shopping-panel{background:var(--fill);border-radius:16px;padding:16px;margin:0 0 16px}
+.shopping-panel h3{margin:0 0 10px;font-size:16px}
+.shopping-list{list-style:none;margin:0;padding:0;background:var(--card);border-radius:12px}
+.shopping-list li + li{border-top:1px solid var(--separator)}
+.shopping-list label{display:flex;gap:12px;align-items:flex-start;padding:11px 14px;cursor:pointer}
+.shopping-list input[type=checkbox]{width:20px;height:20px;flex:0 0 auto;margin-top:2px;padding:0}
+.shopping-item{display:flex;flex-direction:column}
+.shopping-item small{color:var(--text-muted);font-size:12px}
+.shopping-list li.done .shopping-text{text-decoration:line-through;color:var(--text-muted)}
+.shopping-note{font-size:13px;color:var(--text-muted);margin:8px 2px 0}
+.shopping-panel .week-edit-actions{margin-top:12px}
+.week-title{flex-wrap:wrap}
+
+/* Boodschappen: periode, weergave, voorraad */
+.shopping-range{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
+.shopping-views{margin:0 0 12px}
+.shopping-subtitle{margin:14px 0 8px;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text-muted)}
+.shopping-meal{background:var(--card);border-radius:12px;padding:12px 14px;margin:0 0 8px}
+.shopping-meal .shopping-list{background:transparent;margin-top:6px}
+.shopping-meal .shopping-list label{padding:8px 0}
+.shopping-list li{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.shopping-list li label{flex:1;min-width:0}
+.shopping-empty{padding:14px;color:var(--text-muted);font-size:14px}
+.pantry-button{flex:0 0 auto;border:none;background:var(--accent-soft);color:var(--accent);font:inherit;font-size:12px;font-weight:600;padding:6px 10px;border-radius:999px;margin-right:10px;cursor:pointer}
+.have-list .shopping-text{color:var(--text-muted)}
+.shopping-range .copy-label{min-width:0}.shopping-range input{min-width:0;width:100%;font-size:14px;padding:10px}
+
+/* Tabblad Boodschappen: geen extra vak, lijsten in grijs op de witte kaart */
+#tabShopping .shopping-panel{background:transparent;padding:0;margin:0}
+#tabShopping .shopping-list,
+#tabShopping .shopping-meal{background:var(--fill)}
+#tabShopping .shopping-quick{margin:0 0 12px}
+#tabShopping .shopping-range input{background:var(--fill)}
+.tab-bar-inner button span{white-space:nowrap}
+.pantry-button.on{background:var(--accent);color:#fff}
+.shopping-host .week-edit-actions{flex-wrap:wrap}
+
+/* Frigo */
+.fridge-add{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}
+.fridge-list li{gap:8px;padding:8px 10px}
+.fridge-list .fridge-name{flex:2;min-width:0}
+.fridge-list .fridge-amount{flex:1.2;min-width:0}
+.fridge-list input{background:var(--card);padding:10px 12px;font-size:14px}
+.fridge-list .small-button{flex:0 0 auto;width:34px;height:34px;padding:0}
+
+/* Koken */
+.cook-overlay{position:fixed;inset:0;z-index:3000;background:var(--card);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.cook-inner{max-width:760px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 24px) 20px calc(env(safe-area-inset-bottom,0px) + 40px)}
+.cook-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.cook-header h2{font-size:22px;text-transform:none;margin:0}
+.cook-header h2::first-line{text-transform:none}
+body.cook-open{overflow:hidden}
+.cook-meal .shopping-list{background:var(--card)}
+.cook-day-button{margin:0 0 10px}
+
+/* Stock-keuzes bij ingrediënten */
+.stock-suggest{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:2px}
+.stock-suggest .stock-label{font-size:12px;font-weight:600;color:var(--text-muted);margin-right:2px}
+.stock-suggest .filter-chip{padding:6px 11px;font-size:13px;flex:0 0 auto}
+
+/* Koken: stappen */
+.cook-nav{display:flex;gap:10px;margin-top:18px}
+.cook-nav button{flex:1;padding:14px;font-size:16px}
+.cook-description{white-space:pre-line;margin:10px 0 4px;font-size:16px;line-height:1.5}
+.cook-funny{margin:12px 0 4px;padding:14px;border-radius:12px;background:var(--accent-soft);color:var(--text);font-style:italic;line-height:1.45}
+.cook-meal .meal-photo-link{display:block;margin-top:10px}
+.cook-summary{white-space:pre-line;margin:12px 0 4px;padding:14px;border-radius:12px;background:var(--fill);line-height:1.5}
+.cook-summary::before{content:"Samenvatting van de link";display:block;margin-bottom:6px;font-size:12px;font-weight:600;color:var(--text-muted)}
+
+.cooked-badge{background:rgba(52,199,89,.16);color:#248A3D;margin-left:6px}
+.cook-day-button.cooked{background:rgba(52,199,89,.16);color:#248A3D}
+
+/* Persoonlijk + potlood bij e-mail */
+.settings-row input.settings-input{flex:1;min-width:0;width:auto;padding:0;border:none;background:transparent;border-radius:0;font:inherit;text-align:right;color:var(--text-muted)}
+.settings-row input.settings-input:focus{color:var(--text);outline:none;box-shadow:none}
+.small-button.icon-only{width:32px;height:32px;padding:0;border-radius:50%;font-size:15px;background:transparent}
+.small-button.icon-only:hover{background:var(--accent-soft)}
+.settings-row.with-pencil{gap:8px}
+
+/* Inline bewerken in instellingen */
+.settings-row input.settings-input.editing{flex:1;min-width:0;text-align:right;color:var(--text);border-bottom:1px solid var(--accent);border-radius:0;padding:2px 0}
+.small-button.icon-only.confirm{background:var(--accent);color:#fff}
+.settings-row .icon-only{flex:0 0 auto}
