@@ -85,6 +85,11 @@ function confirmDialog(title, message, confirmLabel = "Verwijderen") {
 const SUPABASE_URL = "https://htosmpfdnbbtiwzolxmk.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_tuNr9rTCU1HRk61p2uBeog_DOSZjREL";
 
+// Mailmelding bij een nieuwe registratie (via Web3Forms, gratis).
+// 1. Ga naar https://web3forms.com en maak een "Access Key" met je eigen e-mailadres.
+// 2. Plak de sleutel hieronder. Hij mag publiek zijn.
+const NOTIFY_ACCESS_KEY = "JOUW_WEB3FORMS_SLEUTEL";
+
 const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_ANON_KEY
@@ -2116,6 +2121,10 @@ function showTab(name) {
         renderRecipes();
     }
 
+    if (name === "admin") {
+        openAdminTab();
+    }
+
     if (name === "planning") {
         // Toont wijzigingen die vanuit de recepten gebeurd zijn
         renderCalendar();
@@ -2135,13 +2144,38 @@ document.querySelectorAll("#tabBar button").forEach(button => {
 // INSTELLINGEN
 // ==============================
 
-function renderSettings(email) {
+function renderSettings(user) {
+
+    const email = user?.email;
+    const first = user?.user_metadata?.first_name || "";
+    const last = user?.user_metadata?.last_name || "";
+    const fullName = `${first} ${last}`.trim();
+
+    // Rij "Naam" bovenaan de accountgroep (enkel als er een naam is)
+    const emailRow = document.getElementById("settingsEmail").closest(".settings-row");
+    let nameRow = document.getElementById("settingsNameRow");
+
+    if (fullName) {
+
+        if (!nameRow) {
+            nameRow = document.createElement("div");
+            nameRow.className = "settings-row";
+            nameRow.id = "settingsNameRow";
+            nameRow.innerHTML = "<span>Naam</span><span class=\"settings-value\"></span>";
+            emailRow.parentNode.insertBefore(nameRow, emailRow);
+        }
+
+        nameRow.querySelector(".settings-value").textContent = fullName;
+
+    } else if (nameRow) {
+        nameRow.remove();
+    }
 
     document.getElementById("settingsFamilyName").textContent =
-        currentFamily.name;
+        currentFamily ? currentFamily.name : "Geen gezin";
 
     document.getElementById("settingsFamilyCode").textContent =
-        currentFamily.inviteCode;
+        currentFamily ? currentFamily.inviteCode : "–";
 
     document.getElementById("settingsEmail").textContent = email || "";
 }
@@ -2151,6 +2185,8 @@ document.getElementById("copyCode").addEventListener("click", async () => {
     const button = document.getElementById("copyCode");
 
     try {
+        if (!currentFamily) return;
+
         await navigator.clipboard.writeText(currentFamily.inviteCode);
         button.textContent = "Gekopieerd ✓";
     } catch {
@@ -2162,6 +2198,542 @@ document.getElementById("copyCode").addEventListener("click", async () => {
     }, 2000);
 });
 
+// ==============================
+// BEHEER (alleen voor admins)
+// ==============================
+
+let isAdmin = false;
+let adminSelfId = null;
+let adminFamilies = [];
+let adminUsers = [];
+let adminView = "families";   // "families" of "users"
+let adminEdit = false;        // bewerkmodus aan/uit
+let adminSearch = "";
+
+const ADMIN_ICON =
+    '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+    '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/>' +
+    '<circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.2c2.4.1 4.5 1.9 4.5 4.8"/>' +
+    '</svg>';
+
+// Maakt de tab "Beheer" aan voor admins (en verwijdert hem voor anderen)
+function setupAdminUi() {
+
+    const bar = document.querySelector("#tabBar .tab-bar-inner");
+
+    let button = bar.querySelector('[data-tab="admin"]');
+    let panel = document.getElementById("tabAdmin");
+
+    if (!isAdmin) {
+        button?.remove();
+        panel?.remove();
+        delete tabPanels.admin;
+        return;
+    }
+
+    if (!panel) {
+        panel = document.createElement("div");
+        panel.id = "tabAdmin";
+        panel.className = "tab-panel";
+        panel.style.display = "none";
+        document.getElementById("tabSettings").after(panel);
+    }
+
+    tabPanels.admin = panel;
+
+    if (!button) {
+        button = document.createElement("button");
+        button.type = "button";
+        button.dataset.tab = "admin";
+        button.innerHTML = ADMIN_ICON + "<span>Beheer</span>";
+        button.addEventListener("click", () => showTab("admin"));
+
+        bar.insertBefore(button, bar.querySelector('[data-tab="settings"]'));
+    }
+}
+
+async function loadAdminData() {
+
+    const [families, users] = await Promise.all([
+        supabaseClient.rpc("admin_list_families"),
+        supabaseClient.rpc("admin_list_users")
+    ]);
+
+    const error = families.error || users.error;
+
+    if (error) {
+        console.error("Beheerdata laden mislukt:", error);
+        alert("Beheerdata laden mislukt: " + error.message);
+        return false;
+    }
+
+    adminFamilies = families.data || [];
+    adminUsers = users.data || [];
+
+    return true;
+}
+
+async function openAdminTab() {
+
+    const panel = tabPanels.admin;
+
+    if (!panel) return;
+
+    if (adminFamilies.length === 0 && adminUsers.length === 0) {
+        panel.textContent = "Laden...";
+    }
+
+    await loadAdminData();
+    renderAdmin();
+}
+
+// Voert een beheeractie uit; geeft true terug als het gelukt is
+async function adminCall(functionName, args) {
+
+    const { error } = await supabaseClient.rpc(functionName, args);
+
+    if (error) {
+        console.error(error);
+        alert(error.message);
+        return false;
+    }
+
+    return true;
+}
+
+// Na een wijziging: lijst vernieuwen (en opnieuw starten als je eigen gezin veranderde)
+async function afterAdminChange() {
+
+    const mine = await loadFamily();
+
+    if ((mine?.id || null) !== (currentFamily?.id || null)) {
+        await enterApp();
+        return;
+    }
+
+    if (mine) currentFamily = mine;
+
+    await loadAdminData();
+    renderAdmin();
+}
+
+function adminDate(iso) {
+
+    if (!iso) return "nooit";
+
+    return new Date(iso).toLocaleDateString("nl-BE", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+    });
+}
+
+function adminFullName(user) {
+
+    const name = `${user.first_name || ""} ${user.last_name || ""}`.trim();
+
+    return name || "(geen naam)";
+}
+
+function createSwitch(options, active, onPick) {
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "view-switch";
+
+    options.forEach(([value, label]) => {
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = label;
+        button.classList.toggle("active", value === active);
+        button.addEventListener("click", () => onPick(value));
+
+        wrapper.appendChild(button);
+    });
+
+    return wrapper;
+}
+
+function renderAdmin() {
+
+    const panel = tabPanels.admin;
+
+    if (!panel) return;
+
+    panel.innerHTML = "";
+    panel.classList.toggle("admin-editing", adminEdit);
+
+    const title = document.createElement("h2");
+    title.className = "tab-title";
+    title.textContent = "Beheer";
+
+    const summary = document.createElement("p");
+    summary.className = "admin-summary";
+    summary.textContent =
+        `${adminFamilies.length} gezinnen · ${adminUsers.length} gebruikers`;
+
+    const viewSwitch = createSwitch(
+        [["families", "Gezinnen"], ["users", "Gebruikers"]],
+        adminView,
+        (value) => { adminView = value; renderAdmin(); }
+    );
+
+    const modeSwitch = createSwitch(
+        [["view", "Bekijken"], ["edit", "✏️ Bewerken"]],
+        adminEdit ? "edit" : "view",
+        (value) => { adminEdit = value === "edit"; renderAdmin(); }
+    );
+
+    const search = document.createElement("input");
+    search.type = "search";
+    search.className = "recipe-search";
+    search.placeholder = "Zoeken...";
+    search.autocomplete = "off";
+    search.value = adminSearch;
+
+    search.addEventListener("input", () => {
+        adminSearch = search.value.trim().toLowerCase();
+        renderAdminList();
+    });
+
+    const list = document.createElement("div");
+    list.id = "adminList";
+
+    panel.append(title, summary, viewSwitch, modeSwitch, search, list);
+
+    renderAdminList();
+}
+
+function renderAdminList() {
+
+    const list = document.getElementById("adminList");
+
+    if (!list) return;
+
+    list.innerHTML = "";
+
+    const query = adminSearch;
+    let cards = [];
+
+    if (adminView === "families") {
+
+        cards = adminFamilies
+            .filter(family => {
+
+                if (!query) return true;
+
+                const members = adminUsers
+                    .filter(user => user.family_id === family.id)
+                    .map(user => adminFullName(user) + " " + user.email)
+                    .join(" ");
+
+                return (family.name + " " + family.invite_code + " " + members)
+                    .toLowerCase()
+                    .includes(query);
+            })
+            .map(buildAdminFamilyCard);
+
+    } else {
+
+        cards = adminUsers
+            .filter(user =>
+                !query ||
+                (adminFullName(user) + " " + user.email + " " +
+                    (user.family_name || ""))
+                    .toLowerCase()
+                    .includes(query)
+            )
+            .map(buildAdminUserCard);
+    }
+
+    if (cards.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "no-meal";
+        empty.textContent = "Niets gevonden.";
+        list.appendChild(empty);
+        return;
+    }
+
+    cards.forEach(card => list.appendChild(card));
+}
+
+function adminActions(onEdit, onDelete) {
+
+    const actions = document.createElement("div");
+    actions.className = "meal-actions";
+
+    const editButton = document.createElement("button");
+    editButton.className = "edit";
+    editButton.textContent = "✏️";
+    editButton.title = "Bewerken";
+    editButton.setAttribute("aria-label", "Bewerken");
+    editButton.addEventListener("click", onEdit);
+    actions.appendChild(editButton);
+
+    if (onDelete) {
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "delete";
+        deleteButton.textContent = "Verwijderen";
+        deleteButton.addEventListener("click", onDelete);
+        actions.appendChild(deleteButton);
+    }
+
+    return actions;
+}
+
+function buildAdminFamilyCard(family) {
+
+    const card = document.createElement("div");
+    card.className = "meal-card admin-card";
+
+    const header = document.createElement("div");
+    header.className = "meal-card-header";
+
+    const title = document.createElement("h4");
+    title.textContent = "👪 " + family.name;
+
+    header.appendChild(title);
+
+    if (adminEdit) {
+        header.appendChild(adminActions(
+            () => showAdminFamilyEditor(card, family),
+            async () => {
+
+                const sure = await confirmDialog(
+                    "Gezin verwijderen?",
+                    `"${family.name}" en alle maaltijden en recepten van dit gezin ` +
+                    "worden definitief verwijderd. De leden blijven bestaan, maar zonder gezin."
+                );
+
+                if (!sure) return;
+
+                const ok = await adminCall("admin_delete_family", {
+                    p_family_id: family.id
+                });
+
+                if (ok) await afterAdminChange();
+            }
+        ));
+    }
+
+    const meta = document.createElement("p");
+    meta.className = "admin-meta";
+    meta.textContent =
+        `Code ${family.invite_code} · ${family.member_count} leden · ` +
+        `${family.meal_count} maaltijden · ${family.recipe_count} recepten · ` +
+        `aangemaakt ${adminDate(family.created_at)}`;
+
+    card.append(header, meta);
+
+    const members = adminUsers.filter(user => user.family_id === family.id);
+
+    if (members.length > 0) {
+
+        const list = document.createElement("ul");
+        list.className = "admin-members";
+
+        members.forEach(user => {
+            const item = document.createElement("li");
+            item.textContent = `${adminFullName(user)} · ${user.email}`;
+            list.appendChild(item);
+        });
+
+        card.appendChild(list);
+    }
+
+    return card;
+}
+
+function buildAdminUserCard(user) {
+
+    const card = document.createElement("div");
+    card.className = "meal-card admin-card";
+
+    const header = document.createElement("div");
+    header.className = "meal-card-header";
+
+    const title = document.createElement("h4");
+    title.textContent = "👤 " + adminFullName(user);
+
+    if (user.is_admin) {
+        const badge = document.createElement("span");
+        badge.className = "admin-badge";
+        badge.textContent = "Admin";
+        title.append(" ", badge);
+    }
+
+    header.appendChild(title);
+
+    if (adminEdit) {
+
+        const isSelf = user.user_id === adminSelfId;
+
+        header.appendChild(adminActions(
+            () => showAdminUserEditor(card, user),
+            isSelf ? null : async () => {
+
+                const sure = await confirmDialog(
+                    "Gebruiker verwijderen?",
+                    `Het account van ${user.email} wordt definitief verwijderd.`
+                );
+
+                if (!sure) return;
+
+                const ok = await adminCall("admin_delete_user", {
+                    p_user_id: user.user_id
+                });
+
+                if (ok) await afterAdminChange();
+            }
+        ));
+    }
+
+    const email = document.createElement("p");
+    email.className = "admin-meta";
+    email.textContent = user.email;
+
+    const meta = document.createElement("p");
+    meta.className = "admin-meta";
+    meta.textContent =
+        `Gezin: ${user.family_name || "geen gezin"} · ` +
+        `geregistreerd ${adminDate(user.created_at)} · ` +
+        `laatst ingelogd ${adminDate(user.last_sign_in_at)}`;
+
+    card.append(header, email, meta);
+
+    return card;
+}
+
+// Gezin hernoemen (in de kaart zelf)
+function showAdminFamilyEditor(card, family) {
+
+    card.innerHTML = "";
+
+    const form = document.createElement("div");
+    form.className = "week-edit-form";
+
+    const nameInput = document.createElement("input");
+    nameInput.type = "text";
+    nameInput.value = family.name;
+    nameInput.placeholder = "Naam van het gezin";
+
+    const actions = document.createElement("div");
+    actions.className = "week-edit-actions";
+
+    const save = document.createElement("button");
+    save.className = "week-save-button";
+    save.textContent = "Opslaan";
+
+    const cancel = document.createElement("button");
+    cancel.className = "week-cancel-button";
+    cancel.textContent = "Annuleren";
+
+    save.addEventListener("click", async () => {
+
+        const name = nameInput.value.trim();
+
+        if (!name) {
+            alert("Vul een naam in.");
+            return;
+        }
+
+        const ok = await adminCall("admin_update_family", {
+            p_family_id: family.id,
+            p_name: name
+        });
+
+        if (ok) await afterAdminChange();
+    });
+
+    cancel.addEventListener("click", renderAdminList);
+
+    actions.append(save, cancel);
+    form.append(nameInput, actions);
+    card.appendChild(form);
+
+    nameInput.focus();
+    nameInput.select();
+}
+
+// Gebruiker bewerken: naam en gezin
+function showAdminUserEditor(card, user) {
+
+    card.innerHTML = "";
+
+    const form = document.createElement("div");
+    form.className = "week-edit-form";
+
+    const firstInput = document.createElement("input");
+    firstInput.type = "text";
+    firstInput.value = user.first_name || "";
+    firstInput.placeholder = "Voornaam";
+
+    const lastInput = document.createElement("input");
+    lastInput.type = "text";
+    lastInput.value = user.last_name || "";
+    lastInput.placeholder = "Achternaam";
+
+    const familySelect = document.createElement("select");
+
+    const none = document.createElement("option");
+    none.value = "";
+    none.textContent = "Geen gezin";
+    familySelect.appendChild(none);
+
+    adminFamilies.forEach(family => {
+        const option = document.createElement("option");
+        option.value = family.id;
+        option.textContent = family.name;
+        familySelect.appendChild(option);
+    });
+
+    familySelect.value = user.family_id || "";
+
+    const email = document.createElement("p");
+    email.className = "admin-meta";
+    email.textContent = user.email;
+
+    const actions = document.createElement("div");
+    actions.className = "week-edit-actions";
+
+    const save = document.createElement("button");
+    save.className = "week-save-button";
+    save.textContent = "Opslaan";
+
+    const cancel = document.createElement("button");
+    cancel.className = "week-cancel-button";
+    cancel.textContent = "Annuleren";
+
+    save.addEventListener("click", async () => {
+
+        const first = firstInput.value.trim();
+        const last = lastInput.value.trim();
+
+        let ok = await adminCall("admin_update_user", {
+            p_user_id: user.user_id,
+            p_first: first,
+            p_last: last
+        });
+
+        if (ok && familySelect.value !== (user.family_id || "")) {
+            ok = await adminCall("admin_set_user_family", {
+                p_user_id: user.user_id,
+                p_family_id: familySelect.value || null
+            });
+        }
+
+        if (ok) await afterAdminChange();
+    });
+
+    cancel.addEventListener("click", renderAdminList);
+
+    actions.append(save, cancel);
+    form.append(email, firstInput, lastInput, familySelect, actions);
+    card.appendChild(form);
+
+    firstInput.focus();
+}
+
 const loginScreen = document.getElementById("loginScreen");
 const familyScreen = document.getElementById("familyScreen");
 const appScreen = document.getElementById("appScreen");
@@ -2172,6 +2744,36 @@ const loginInfo = document.getElementById("loginInfo");
 const loginButton = document.getElementById("loginButton");
 const toggleAuthMode = document.getElementById("toggleAuthMode");
 const familyError = document.getElementById("familyError");
+
+// Voornaam en achternaam (enkel zichtbaar bij registreren)
+const registerFields = document.createElement("div");
+registerFields.className = "register-fields";
+registerFields.style.display = "none";
+
+const firstNameInput = document.createElement("input");
+firstNameInput.type = "text";
+firstNameInput.id = "registerFirstName";
+firstNameInput.placeholder = "Voornaam";
+firstNameInput.autocomplete = "given-name";
+
+const lastNameInput = document.createElement("input");
+lastNameInput.type = "text";
+lastNameInput.id = "registerLastName";
+lastNameInput.placeholder = "Achternaam";
+lastNameInput.autocomplete = "family-name";
+
+registerFields.append(firstNameInput, lastNameInput);
+loginForm.insertBefore(registerFields, document.getElementById("loginEmail"));
+
+// Wachtwoord herhalen (enkel zichtbaar bij registreren)
+const passwordConfirmInput = document.createElement("input");
+passwordConfirmInput.type = "password";
+passwordConfirmInput.id = "registerPasswordConfirm";
+passwordConfirmInput.placeholder = "Herhaal wachtwoord";
+passwordConfirmInput.autocomplete = "new-password";
+passwordConfirmInput.style.display = "none";
+
+document.getElementById("loginPassword").after(passwordConfirmInput);
 
 let authMode = "login"; // "login" of "register"
 let currentFamily = null;
@@ -2192,6 +2794,8 @@ function showLogin() {
     meals = {};
     recipes = [];
     photoUrls = {};
+    isAdmin = false;
+    setupAdminUi();
     currentFamily = null;
 
     hideAllScreens();
@@ -2216,7 +2820,24 @@ async function showApp() {
     document.body.classList.add("has-tabbar");
 
     const { data: sessionData } = await supabaseClient.auth.getSession();
-    renderSettings(sessionData.session?.user?.email);
+    const user = sessionData.session?.user;
+
+    adminSelfId = user?.id || null;
+    renderSettings(user);
+    setupAdminUi();
+
+    // Admin zonder eigen gezin: enkel Beheer en Instellingen
+    const hasFamily = Boolean(currentFamily);
+
+    ["planning", "recipes"].forEach(tab => {
+        document.querySelector(`#tabBar [data-tab="${tab}"]`)
+            .style.display = hasFamily ? "" : "none";
+    });
+
+    if (!hasFamily) {
+        showTab("admin");
+        return;
+    }
 
     showTab("planning");
 
@@ -2258,9 +2879,14 @@ async function loadFamily() {
 // Na inloggen: heeft deze gebruiker al een gezin?
 async function enterApp() {
 
+    const { data } = await supabaseClient.auth.getSession();
+
+    isAdmin = data.session?.user?.app_metadata?.is_admin === true;
+
     currentFamily = await loadFamily();
 
-    if (currentFamily) {
+    // Een admin mag ook zonder eigen gezin naar binnen (enkel Beheer)
+    if (currentFamily || isAdmin) {
         await showApp();
     } else {
         showFamilySetup();
@@ -2271,11 +2897,48 @@ async function enterApp() {
 // INLOGGEN / REGISTREREN
 // ==============================
 
+// Stuurt jou een mail met e-mailadres, voornaam en achternaam (nooit het wachtwoord)
+async function notifyNewRegistration(email, firstName, lastName) {
+
+    if (!NOTIFY_ACCESS_KEY || NOTIFY_ACCESS_KEY.startsWith("JOUW_")) {
+        console.warn("Geen Web3Forms-sleutel ingesteld: er wordt geen mail verstuurd.");
+        return;
+    }
+
+    try {
+        await fetch("https://api.web3forms.com/submit", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+            body: JSON.stringify({
+                access_key: NOTIFY_ACCESS_KEY,
+                subject: "Nieuwe registratie in Mijn Maaltijdplanner",
+                from_name: "Mijn Maaltijdplanner",
+                Voornaam: firstName,
+                Achternaam: lastName,
+                email: email
+            })
+        });
+    } catch (error) {
+        console.error("Mailmelding versturen mislukt:", error);
+    }
+}
+
 function setAuthMode(mode) {
 
     authMode = mode;
 
     loginError.textContent = "";
+
+    registerFields.style.display = mode === "register" ? "flex" : "none";
+    firstNameInput.required = mode === "register";
+    lastNameInput.required = mode === "register";
+
+    passwordConfirmInput.style.display = mode === "register" ? "block" : "none";
+    passwordConfirmInput.required = mode === "register";
+    passwordConfirmInput.value = "";
 
     if (mode === "login") {
         loginButton.textContent = "Inloggen";
@@ -2329,10 +2992,29 @@ loginForm.addEventListener("submit", async (event) => {
         return;
     }
 
-    // Registreren
+    // Registreren: eerst het wachtwoord controleren
+    if (password.length < 6) {
+        loginError.textContent = "Kies een wachtwoord van minstens 6 tekens.";
+        loginButton.disabled = false;
+        return;
+    }
+
+    if (password !== passwordConfirmInput.value) {
+        loginError.textContent = "De twee wachtwoorden zijn niet hetzelfde.";
+        loginButton.disabled = false;
+        passwordConfirmInput.focus();
+        return;
+    }
+
+    const firstName = firstNameInput.value.trim();
+    const lastName = lastNameInput.value.trim();
+
     const { data, error } = await supabaseClient.auth.signUp({
         email,
-        password
+        password,
+        options: {
+            data: { first_name: firstName, last_name: lastName }
+        }
     });
 
     loginButton.disabled = false;
@@ -2340,6 +3022,13 @@ loginForm.addEventListener("submit", async (event) => {
     if (error) {
         loginError.textContent = "Registreren mislukt: " + error.message;
         return;
+    }
+
+    // Een bestaand e-mailadres geeft geen foutmelding, maar wel een lege identities-lijst
+    const alreadyRegistered = data.user?.identities?.length === 0;
+
+    if (!alreadyRegistered) {
+        notifyNewRegistration(email, firstName, lastName);
     }
 
     if (data.session) {
