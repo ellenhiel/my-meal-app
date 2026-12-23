@@ -1,0 +1,523 @@
+
+/* =================================
+   JAPANDI DESIGN SYSTEM
+================================= */
+
+:root {
+    --background: #F3F0E8;
+    --surface: #FAF9F5;
+    --surface-soft: #EAE6DC;
+    --sand: #E5DFD2;
+
+    --olive: #858875;
+    --olive-dark: #5C6252;
+    --olive-light: #DDE0D3;
+
+    --taupe: #B8AA96;
+    --text: #383A33;
+    --text-muted: #85847B;
+
+    --border: #DDD8CC;
+    --danger: #A56F65;
+
+    --radius: 10px;
+}
+
+/* RESET */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    padding: 30px 15px;
+    line-height: 1.5;
+}
+
+/* APP */
+
+.app {
+    max-width: 850px;
+    margin: auto;
+    background: var(--surface);
+    padding: 30px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+}
+
+/* HEADER */
+
+header {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+header h1 {
+    color: var(--olive-dark);
+    font-size: 27px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    margin-bottom: 7px;
+}
+
+header p {
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+/* NAVIGATIE */
+
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.calendar-header h2 {
+    text-align: center;
+    text-transform: capitalize;
+    font-size: 19px;
+    font-weight: 500;
+    color: var(--text);
+}
+
+.calendar-header button {
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--olive-dark);
+    padding: 10px 15px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.calendar-header button:hover {
+    background: var(--olive-light);
+}
+
+/* VIEW SWITCH */
+
+.view-switch {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 28px;
+}
+
+.view-switch button {
+    flex: 1;
+    padding: 12px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+.view-switch button.active {
+    background: var(--olive-dark);
+    color: #FAF9F5;
+    border-color: var(--olive-dark);
+}
+
+/* KALENDER */
+
+.weekdays,
+.days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 7px;
+    text-align: center;
+}
+
+.weekdays div {
+    font-weight: 500;
+    font-size: 13px;
+    padding: 10px 0;
+    color: var(--text-muted);
+}
+
+.day {
+    padding: 15px 5px;
+    background: var(--surface-soft);
+    border-radius: 7px;
+    cursor: pointer;
+    min-height: 48px;
+    transition: 0.2s;
+}
+
+.day:hover {
+    background: var(--olive-light);
+}
+
+.day.today {
+    border: 1px solid var(--olive);
+}
+
+.day.selected {
+    background: var(--olive-dark);
+    color: white;
+}
+
+.day.has-meal::after {
+    content: " •";
+    color: #B18B60;
+    font-weight: bold;
+}
+
+.day.selected.has-meal::after {
+    color: white;
+}
+
+.empty {
+    visibility: hidden;
+}
+
+/* MAALTIJDFORMULIER */
+
+.meal-section {
+    border-top: 1px solid var(--border);
+    padding-top: 28px;
+    margin-top: 32px;
+}
+
+.meal-section h2 {
+    color: var(--olive-dark);
+    margin-bottom: 20px;
+    text-transform: capitalize;
+    font-size: 20px;
+    font-weight: 500;
+}
+
+.meal-section h3 {
+    margin-bottom: 15px;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.meal-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+/* INPUTS */
+
+input,
+textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: #FFFFFF;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    outline: none;
+    transition: border 0.2s;
+}
+
+input:focus,
+textarea:focus {
+    border-color: var(--olive);
+}
+
+textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+/* ALGEMENE KNOPPEN */
+
+#addMeal {
+    padding: 13px;
+    background: var(--olive-dark);
+    color: white;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+#addMeal:hover {
+    background: #454B3D;
+}
+
+#cancelEdit {
+    padding: 12px;
+    background: var(--sand);
+    color: var(--text);
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+/* MAALTIJDKAARTEN */
+
+.meal-card {
+    background: var(--surface-soft);
+    padding: 16px;
+    border-left: 3px solid var(--olive);
+    border-radius: 7px;
+    margin-top: 12px;
+}
+
+.meal-card h4 {
+    margin-bottom: 7px;
+    font-weight: 600;
+}
+
+.meal-card p {
+    color: var(--text-muted);
+    white-space: pre-wrap;
+}
+
+.edit {
+    margin-top: 10px;
+    margin-right: 8px;
+    border: none;
+    background: var(--taupe);
+    color: #FFFFFF;
+    padding: 8px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.delete {
+    margin-top: 10px;
+    border: none;
+    background: var(--danger);
+    color: white;
+    padding: 8px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+/* WEEKOVERZICHT */
+
+.week-container {
+    margin-bottom: 30px;
+}
+
+.week-title {
+    background: var(--olive-dark);
+    color: white;
+    padding: 15px 18px;
+    border-radius: 7px;
+    margin-bottom: 14px;
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+}
+
+.week-day {
+    background: var(--surface-soft);
+    padding: 17px;
+    margin-bottom: 11px;
+    border-radius: 8px;
+    border-left: 3px solid var(--olive);
+}
+
+.week-day.today {
+    border-left-color: #B18B60;
+}
+
+.week-day-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 11px;
+}
+
+.week-day-header h3 {
+    color: var(--olive-dark);
+    font-size: 16px;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+.today-label {
+    color: #98774F;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 0.7px;
+}
+
+/* MAALTIJD IN WEEKOVERZICHT */
+
+.week-meal {
+    background: var(--surface);
+    padding: 15px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    margin-top: 8px;
+}
+
+.week-meal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.week-meal h4 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.week-meal p {
+    color: #66665F;
+    white-space: pre-wrap;
+    line-height: 1.5;
+    font-size: 16px;
+}
+
+/* INLINE BEWERKEN */
+
+.week-edit-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.week-edit-form input,
+.week-edit-form textarea {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: white;
+    font-family: inherit;
+    font-size: 16px;
+}
+
+.week-edit-form textarea {
+    min-height: 75px;
+    resize: vertical;
+}
+
+.week-edit-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 3px;
+}
+
+.week-edit-button {
+    border: 1px solid var(--border);
+    background: var(--sand);
+    color: var(--text);
+    padding: 8px 13px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.week-save-button {
+    border: none;
+    background: var(--olive-dark);
+    color: white;
+    padding: 10px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.week-cancel-button {
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--text);
+    padding: 10px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.week-edit-button:hover,
+.week-save-button:hover,
+.week-cancel-button:hover {
+    opacity: 0.85;
+}
+
+/* GEEN MAALTIJD */
+
+.no-meal {
+    color: var(--text-muted);
+    font-style: italic;
+    margin-bottom: 10px;
+}
+
+.add-from-list {
+    border: 1px solid var(--olive-dark);
+    background: transparent;
+    color: var(--olive-dark);
+    padding: 9px 13px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.add-from-list:hover {
+    background: var(--olive-dark);
+    color: white;
+}
+
+/* MOBIEL */
+
+@media (max-width: 600px) {
+
+    body {
+        padding: 15px 8px;
+    }
+
+    .app {
+        padding: 18px;
+    }
+
+    header h1 {
+        font-size: 23px;
+    }
+
+    .day {
+        padding: 12px 2px;
+        font-size: 14px;
+    }
+
+    .weekdays {
+        font-size: 13px;
+    }
+
+    .week-title {
+        font-size: 16px;
+    }
+
+    .week-day-header {
+        align-items: flex-start;
+    }
+
+    .view-switch {
+        flex-direction: column;
+    }
+
+    .week-meal-header {
+        align-items: flex-start;
+    }
+
+    .week-meal h4 {
+        font-size: 16px;
+    }
+
+    .week-edit-button {
+        font-size: 12px;
+    }
+}

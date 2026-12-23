@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mijn Maaltijdplanner</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="app">
+
+    <header>
+        <h1>🍽️ Mijn Maaltijdplanner</h1>
+        <p>Plan eenvoudig je maaltijden per dag</p>
+    </header>
+
+    <!-- Navigatie -->
+    <div class="calendar-header">
+        <button id="prev">❮</button>
+        <h2 id="monthYear"></h2>
+        <button id="next">❯</button>
+    </div>
+
+    <!-- Weergave kiezen -->
+    <div class="view-switch">
+        <button id="calendarView" class="active">
+            📅 Maandweergave
+        </button>
+
+        <button id="listView">
+            📋 Weekoverzicht
+        </button>
+    </div>
+
+    <!-- MAANDWEERGAVE -->
+    <section id="calendarSection">
+
+        <div class="weekdays">
+            <div>Ma</div>
+            <div>Di</div>
+            <div>Wo</div>
+            <div>Do</div>
+            <div>Vr</div>
+            <div>Za</div>
+            <div>Zo</div>
+        </div>
+
+        <div id="calendarDays" class="days"></div>
+
+        <!-- Maaltijden beheren -->
+        <section class="meal-section">
+
+            <h2 id="selectedDate">Selecteer een dag</h2>
+
+            <div class="meal-form">
+
+                <input
+                    type="text"
+                    id="mealName"
+                    placeholder="Naam van de maaltijd..."
+                >
+
+                <textarea
+                    id="mealDescription"
+                    placeholder="Beschrijving van de maaltijd..."
+                ></textarea>
+
+                <button id="addMeal">
+                    + Maaltijd toevoegen
+                </button>
+
+                <button id="cancelEdit" style="display:none;">
+                    Annuleren
+                </button>
+
+            </div>
+
+            <h3>Maaltijden van deze dag</h3>
+
+            <div id="mealList"></div>
+
+        </section>
+
+    </section>
+
+    <!-- WEEKOVERZICHT -->
+    <section id="listSection" style="display:none;">
+
+        <div id="mealOverview"></div>
+
+    </section>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
